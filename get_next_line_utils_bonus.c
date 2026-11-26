@@ -6,7 +6,7 @@
 /*   By: wkadiri <wkadiri@student.1337.ma>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 13:38:19 by wkadiri           #+#    #+#             */
-/*   Updated: 2026/11/26 15:01:10 by wkadiri          ###   ########.fr       */
+/*   Updated: 2026/11/26 15:40:23 by wkadiri          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,11 +48,17 @@ char	*ft_strjoin_free(char *s1, const char *s2)
 	size_t	i;
 	size_t	j;
 
-	if (!s2)
-		return (free_null(s1, NULL));
+	if (s1 && !s2)
+    {
+        free(s1);
+		return (NULL);
+    }
 	res = malloc(ft_strlen(s1) + ft_strlen(s2) + 1);
 	if (!res)
-		return (free_null(s1, NULL));
+	{
+        free(s1);
+		return (NULL);
+    }
 	i = 0;
 	while (s1 && s1[i])
 	{
@@ -89,7 +95,7 @@ t_fd	*find_fd(t_fd **head, int fd)
 	return (node);
 }
 
-void	remove_fd(t_fd **head, int fd)
+void	delete_fd(t_fd **head, int fd)
 {
 	t_fd	**tmp;
 	t_fd	*node;
