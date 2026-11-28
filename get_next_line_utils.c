@@ -26,19 +26,14 @@ size_t	ft_strlen(const char *s)
 
 char	*ft_strchr(const char *s, int c)
 {
-	size_t	i;
-
 	if (!s)
 		return (NULL);
-	i = 0;
-	while (s[i])
+	while (*s)
 	{
-		if (s[i] == (char)c)
-			return ((char *)&s[i]);
-		i++;
+		if (*s == (char)c)
+			return ((char *)s);
+		s++;
 	}
-	if ((char)c == '\0')
-		return ((char *)&s[i]);
 	return (NULL);
 }
 
@@ -74,4 +69,22 @@ char	*ft_strjoin_free(char *s1, const char *s2)
 	res[i] = '\0';
 	free(s1);
 	return (res);
+}
+
+char	*ft_substr(const char *s, size_t start, size_t len)
+{
+	char	*sub;
+	size_t	i;
+
+	sub = malloc(len + 1);
+	if (!sub)
+		return (NULL);
+	i = 0;
+	while (i < len)
+	{
+		sub[i] = s[start + i];
+		i++;
+	}
+	sub[i] = '\0';
+	return (sub);
 }
