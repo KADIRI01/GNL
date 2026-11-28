@@ -11,54 +11,43 @@
 /* ************************************************************************** */
 
 #include "get_next_line.h"
-
-static char	*extract_line(char *stash)
+static size_t	line_length(const char *stash)
 {
-	char	*line;
-	size_t	index;
 	size_t	len;
 
-	if (!stash || stash[0] == '\0')
-		return (NULL);
 	len = 0;
 	while (stash[len] && stash[len] != '\n')
 		len++;
 	if (stash[len] == '\n')
 		len++;
-	line = malloc(len + 1);
-	if (!line)
-		return (NULL);
-	index = 0;
-	while (index < len)
-	{
-		line[index] = stash[index];
-		index++;
-	}
-	line[index] = '\0';
-	return (line);
+	return (len);
 }
 
-static char	*advance_stash(char *stash)
+static char	*split_stash(char **stash)
 {
-	size_t	index;
-	size_t	j;
-	char	*tmp;
+	char	*line;
+	char	*rest;
+	size_t	len;
+	size_t	total;
 
-	index = 0;
-	while (stash[index] && stash[index] != '\n')
-		index++;
-	if (!stash[index] || !stash[index + 1])
-		return (free_null(stash, NULL));
-	index++;
-	tmp = malloc(ft_strlen(stash + index) + 1);
-	if (!tmp)
-		return (free_null(stash, NULL));
-	j = 0;
-	while (stash[index])
-		tmp[j++] = stash[index++];
-	tmp[j] = '\0';
-	free(stash);
-	return (tmp);
+	len = line_length(*stash);
+	total = ft_strlen(*stash);
+	line = NULL;
+	rest = NULL;
+	if (len > 0)
+		line = ft_substr(*stash, 0, len);
+	if (line && total > len)
+	{
+		rest = ft_substr(*stash, len, total - len);
+		if (!rest)
+		{
+			free(line);
+			line = NULL;
+		}
+	}
+	free(*stash);
+	*stash = rest;
+	return (line);
 }
 
 static char	*read_to_stash(int fd, char *stash)
@@ -95,12 +84,5 @@ char	*get_next_line(int fd)
 	stash = read_to_stash(fd, stash);
 	if (!stash)
 		return (NULL);
-	line = extract_line(stash);
-	if (!line)
-	{
-		stash = free_null(stash, NULL);
-		return (NULL);
-	}
-	stash = advance_stash(stash);
-	return (line);
+	return (split_stash(&stash));
 }
