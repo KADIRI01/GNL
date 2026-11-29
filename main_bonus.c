@@ -33,6 +33,14 @@ int     main(void)
         line = get_next_line(fdd);
         printf("%s", line);
         free(line);
+
+        line = get_next_line(fd);
+        printf("%s", line);
+        free(line);
+
+        line = get_next_line(fdd);
+        printf("%s", line);
+        free(line);
         
         /*char *line = get_next_line(0);
         printf("%s", line);

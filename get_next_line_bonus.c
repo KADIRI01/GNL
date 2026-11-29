@@ -12,83 +12,79 @@
 
 #include "get_next_line_bonus.h"
 
-char	*free_and_null(char *s1, char *s2)
+static char	*ft_substr(const char *s, size_t start, size_t len)
 {
-	if (s1)
-		free(s1);
-	if (s2)
-		free(s2);
-	return (NULL);
+	char	*sub;
+	size_t	i;
+
+	sub = malloc(len + 1);
+	if (!sub)
+		return (NULL);
+	i = 0;
+	while (i < len)
+	{
+		sub[i] = s[start + i];
+		i++;
+	}
+	sub[i] = '\0';
+	return (sub);
 }
 
-char	*extract_line(char *stash)
+static size_t	line_length(const char *stash)
 {
-	char	*line;
-	size_t	index;
 	size_t	len;
 
-	if (!stash || stash[0] == '\0')
-		return (NULL);
 	len = 0;
 	while (stash[len] && stash[len] != '\n')
 		len++;
 	if (stash[len] == '\n')
 		len++;
-	line = malloc(len + 1);
-	if (!line)
-		return (NULL);
-	index = 0;
-	while (index < len)
+	return (len);
+}
+
+static char	*line_stash_update(char **stash)
+{
+	char	*line;
+	char	*rest;
+	size_t	len;
+	size_t	total;
+
+	len = line_length(*stash);
+	total = ft_strlen(*stash);
+	line = NULL;
+	rest = NULL;
+	if (len > 0)
+		line = ft_substr(*stash, 0, len);
+	if (line && total > len)
 	{
-		line[index] = stash[index];
-		index++;
+		rest = ft_substr(*stash, len, total - len);
+		if (!rest)
+		{
+			free(line);
+			line = NULL;
+		}
 	}
-	line[index] = '\0';
+	free(*stash);
+	*stash = rest;
 	return (line);
 }
 
-char	*advance_stash(char *stash)
-{
-	size_t	index;
-	size_t	j;
-	char	*tmp;
-
-	index = 0;
-	while (stash[index] && stash[index] != '\n')
-		index++;
-	if (!stash[index] || !stash[index + 1])
-	{
-		free(stash);
-		return (NULL);
-	}
-	index++;
-	tmp = malloc(ft_strlen(stash + index) + 1);
-	if (!tmp)
-	{
-		free(stash);
-		return (NULL);
-	}
-	j = 0;
-	while (stash[index])
-		tmp[j++] = stash[index++];
-	tmp[j] = '\0';
-	free(stash);
-	return (tmp);
-}
-
-char	*read_to_stash(int fd, char *stash)
+static char	*read_to_stash(int fd, char *stash)
 {
 	char	*buff;
 	ssize_t	check_read;
 
 	buff = malloc(BUFFER_SIZE + 1);
 	if (!buff)
-		return (free_and_null(stash, NULL));
+		return (ft_strjoin_free(stash, NULL));
 	while (!ft_strchr(stash, '\n'))
 	{
 		check_read = read(fd, buff, BUFFER_SIZE);
 		if (check_read < 0)
-			return (free_and_null(stash, buff));
+		{
+			free(buff);
+			return (ft_strjoin_free(stash, NULL));
+		}
 		if (check_read == 0)
 			break ;
 		buff[check_read] = '\0';
@@ -117,13 +113,7 @@ char	*get_next_line(int fd)
 		delete_fd(&head, fd);
 		return (NULL);
 	}
-	line = extract_line(node->stash);
-	if (!line)
-	{
-		delete_fd(&head, fd);
-		return (NULL);
-	}
-	node->stash = advance_stash(node->stash);
+	line = line_stash_update(&node->stash);
 	if (!node->stash)
 		delete_fd(&head, fd);
 	return (line);

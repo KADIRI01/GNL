@@ -11,6 +11,7 @@
 /* ************************************************************************** */
 
 #include "get_next_line.h"
+
 static size_t	line_length(const char *stash)
 {
 	size_t	len;
@@ -77,7 +78,6 @@ static char	*read_to_stash(int fd, char *stash)
 char	*get_next_line(int fd)
 {
 	static char	*stash;
-	char		*line;
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);

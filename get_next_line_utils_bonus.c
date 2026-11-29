@@ -48,17 +48,14 @@ char	*ft_strjoin_free(char *s1, const char *s2)
 	size_t	i;
 	size_t	j;
 
-	if (s1 && !s2)
-    {
-        free(s1);
-		return (NULL);
-    }
-	res = malloc(ft_strlen(s1) + ft_strlen(s2) + 1);
+	res = NULL;
+	if (s2)
+		res = malloc(ft_strlen(s1) + ft_strlen(s2) + 1);
 	if (!res)
 	{
-        free(s1);
+		free(s1);
 		return (NULL);
-    }
+	}
 	i = 0;
 	while (s1 && s1[i])
 	{
@@ -75,23 +72,20 @@ char	*ft_strjoin_free(char *s1, const char *s2)
 
 t_fd	*find_fd(t_fd **head, int fd)
 {
-	t_fd	**tmp;
 	t_fd	*node;
 
-	tmp = head;
-	while (*tmp)
-	{
-		if ((*tmp)->fd == fd)
-			return (*tmp);
-		tmp = &(*tmp)->next;
-	}
+	node = *head;
+	while (node && node->fd != fd)
+		node = node->next;
+	if (node)
+		return (node);
 	node = malloc(sizeof(t_fd));
 	if (!node)
 		return (NULL);
 	node->fd = fd;
 	node->stash = NULL;
-	node->next = NULL;
-	*tmp = node;
+	node->next = *head;
+	*head = node;
 	return (node);
 }
 
