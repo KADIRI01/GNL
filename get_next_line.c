@@ -24,7 +24,7 @@ static size_t	line_length(const char *stash)
 	return (len);
 }
 
-static char	*split_stash(char **stash)
+static char	*line_stash_update(char **stash)
 {
 	char	*line;
 	char	*rest;
@@ -84,5 +84,5 @@ char	*get_next_line(int fd)
 	stash = read_to_stash(fd, stash);
 	if (!stash)
 		return (NULL);
-	return (split_stash(&stash));
+	return (line_stash_update(&stash));
 }
